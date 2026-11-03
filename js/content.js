@@ -22,15 +22,29 @@
 (function () {
   "use strict";
   const D = window.VEC_DATA || {};
+  const IS_EN = document.documentElement.lang === "en";
   if (!window.VEC || typeof window.VEC.render !== "function") return;
   if (location.protocol === "file:") return; // trình duyệt chặn fetch khi mở file trực tiếp → dùng data.js
 
   /* ---------- 1) content.json — do GitHub Pages dựng từ các file trong /admin ---------- */
-  fetch("content.json?_=" + Date.now(), { cache: "no-store" })
+  const contentPath = IS_EN ? "../content.json" : "content.json";
+  fetch(contentPath + "?_=" + Date.now(), { cache: "no-store" })
     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
     .then((text) => {
       if (!/^\s*\{/.test(text)) throw new Error("not built"); // chạy local không có Jekyll → file còn là template
       const j = JSON.parse(text);
+      if (IS_EN) {
+        const churchPatch = {};
+        for (const k of ["founded", "email", "phone", "whatsapp", "zalo", "facebook", "youtube"]) {
+          if (j.church && j.church[k] !== undefined) churchPatch[k] = j.church[k];
+        }
+        const locPatch = {};
+        for (const k of ["mapUrl", "mapQuery"]) {
+          if (j.location && j.location[k]) locPatch[k] = j.location[k];
+        }
+        window.VEC.render(merge(D, { contact: { church: churchPatch, location: locPatch } }, false));
+        return;
+      }
       const got = {};
       for (const k of ["announcements", "events", "sermons", "studies", "services", "ministries", "verses"]) {
         if (Array.isArray(j[k])) got[k] = j[k];
@@ -151,7 +165,9 @@
         else if (/youtube/.test(k)) church.youtube = v;
         else if (/^(noi nhom|ten noi nhom)$/.test(k)) location.name = v;
         else if (/dia chi/.test(k)) location.address = v;
+        else if (/tang|phong|level/.test(k)) location.floor = v;
         else if (/ghi chu|duong di/.test(k)) location.note = v;
+        else if (/link ban do|map url/.test(k)) location.mapUrl = v;
         else if (/ban do|map/.test(k)) location.mapQuery = v;
       }
       return { church, location };

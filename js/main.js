@@ -1,18 +1,23 @@
 /* ============================================================
-   Page logic: render VEC_DATA, next-service clock, sermon archive,
-   Bible-study list, player.  No scroll-reveal, no tilt — the page
-   is still except the hero.
+   Page logic: render VEC_DATA, next-service clock, map & ICS,
+   and optional sermon/study/player sections when present in DOM.
 
    render(D) can be called again (content.js does this after it
-   pulls fresh rows from Google Sheets).
+   pulls fresh rows from /content.json or Google Sheets).
    ============================================================ */
 (function () {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const IS_EN = document.documentElement.lang === "en";
   const TZ = "Asia/Singapore";
-  const DAY = ["Chúa Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
-  const DAY_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  const DAY = IS_EN
+    ? ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"]
+    : ["Chúa Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+  const DAY_SHORT = IS_EN
+    ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    : ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  const EN_DATE_FMT = new Intl.DateTimeFormat("en-SG", { weekday: "long", day: "numeric", month: "short" });
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const parse = (iso) => new Date(iso + "T00:00:00");
   const valid = (iso) => /^\d{4}-\d{2}-\d{2}$/.test(iso || "") && !isNaN(parse(iso));
@@ -24,6 +29,17 @@
   const EXT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>';
   const isYouTube = (u) => /youtu\.?be/.test(u || "");
 
+  const fmtTime = (svc) => {
+    if (svc?.timeLabel) return svc.timeLabel;
+    const raw = String(svc?.time || "").trim();
+    const m = /^(\d{1,2}):(\d{2})$/.exec(raw);
+    if (!m) return raw;
+    const hh = Number(m[1]), mm = m[2];
+    const ap = hh >= 12 ? "PM" : "AM";
+    const h12 = hh % 12 || 12;
+    return `${h12}:${mm} ${ap}`;
+  };
+
   /* ---------- State shared between render() and the player ---------- */
   let D = window.VEC_DATA || {};
   let sermons = [];
@@ -31,49 +47,67 @@
   let current = -1;
   const audio = $("#audio"), player = $("#player"), sel = $("#seriesSelect");
 
-  /* ---------- One-time wiring (menu, form, player controls) ---------- */
+  /* ---------- One-time wiring (menu, form, optional player controls) ---------- */
   const menu = $("#menu"), menuBtn = $("#menuBtn");
-  menuBtn.addEventListener("click", () => { const open = menu.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", String(open)); });
-  $$("a", menu).forEach((a) => a.addEventListener("click", () => { menu.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }));
-  const links = $$("a", menu);
-  const spy = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    links.forEach((a) => a.getAttribute("href") === "#" + e.target.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-  }), { rootMargin: "-35% 0px -60% 0px" });
-  $$("main section[id]").forEach((s) => spy.observe(s));
-  $("#year").textContent = new Date().getFullYear();
+  if (menu && menuBtn) {
+    menuBtn.addEventListener("click", () => { const open = menu.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", String(open)); });
+    $$("a", menu).forEach((a) => a.addEventListener("click", () => { menu.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }));
+    const links = $$("a", menu);
+    const spy = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a) => a.getAttribute("href") === "#" + e.target.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+    }), { rootMargin: "-35% 0px -60% 0px" });
+    $$("main section[id]").forEach((s) => spy.observe(s));
+  }
+  const yearEl = $("#year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-  $("#contactForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    if (!f.get("name") || !f.get("contact")) return toast("Vui lòng điền họ tên và cách liên lạc để chúng tôi hồi âm.");
-    const subject = encodeURIComponent(`[Website] ${f.get("topic")} – ${f.get("name")}`);
-    const body = encodeURIComponent(`Họ tên: ${f.get("name")}\nLiên hệ: ${f.get("contact")}\nChủ đề: ${f.get("topic")}\n\n${f.get("message") || ""}`);
-    window.location.href = `mailto:${D.church?.email || ""}?subject=${subject}&body=${body}`;
-  });
+  const contactForm = $("#contactForm");
+  if (contactForm) {
+    contactForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      if (!f.get("name") || !f.get("contact")) {
+        return toast(IS_EN
+          ? "Please enter your name and email or phone number so we can reply."
+          : "Vui lòng điền họ tên và cách liên lạc để chúng tôi hồi âm.");
+      }
+      const subject = encodeURIComponent(`[Website${IS_EN ? " EN" : ""}] ${f.get("topic")} – ${f.get("name")}`);
+      const body = encodeURIComponent(IS_EN
+        ? `Name: ${f.get("name")}\nContact: ${f.get("contact")}\nTopic: ${f.get("topic")}\n\n${f.get("message") || ""}`
+        : `Họ tên: ${f.get("name")}\nLiên hệ: ${f.get("contact")}\nChủ đề: ${f.get("topic")}\n\n${f.get("message") || ""}`);
+      window.location.href = `mailto:${D.church?.email || ""}?subject=${subject}&body=${body}`;
+    });
+  }
 
-  sel.addEventListener("change", renderArchive);
-  $("#sermonSearch").addEventListener("input", renderArchive);
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-idx]"); if (!b) return;
-    const i = Number(b.dataset.idx);
-    if (i === current) toggle(); else load(i);
-  });
-  $("#pPlay").addEventListener("click", toggle);
-  $("#pPrev").addEventListener("click", () => current > 0 && load(current - 1));
-  $("#pNext").addEventListener("click", () => current < sermons.length - 1 && load(current + 1));
-  $("#pClose").addEventListener("click", () => { audio.pause(); audio.removeAttribute("src"); audio.load(); current = -1; player.hidden = true; document.body.classList.remove("has-player"); sync(); });
-  const speeds = [1, 1.25, 1.5, 2, 0.75]; let si = 0;
-  $("#pSpeed").addEventListener("click", () => { si = (si + 1) % speeds.length; audio.playbackRate = speeds[si]; $("#pSpeed").textContent = `${speeds[si]}×`; });
-  const seek = $("#pSeek"); let scrubbing = false;
-  audio.addEventListener("timeupdate", () => { if (scrubbing || !audio.duration) return; const p = audio.currentTime / audio.duration; seek.value = Math.round(p * 1000); seek.style.setProperty("--pct", `${p * 100}%`); $("#pCur").textContent = mmss(audio.currentTime); });
-  audio.addEventListener("loadedmetadata", () => { $("#pDur").textContent = mmss(audio.duration); });
-  audio.addEventListener("play", sync); audio.addEventListener("pause", sync);
-  audio.addEventListener("ended", () => current < sermons.length - 1 && load(current + 1));
-  audio.addEventListener("error", () => { if (audio.getAttribute("src")) toast("Không tải được file âm thanh. Kiểm tra lại đường dẫn của bài giảng."); });
-  seek.addEventListener("input", () => { scrubbing = true; seek.style.setProperty("--pct", `${seek.value / 10}%`); $("#pCur").textContent = mmss((seek.value / 1000) * (audio.duration || 0)); });
-  seek.addEventListener("change", () => { if (audio.duration) audio.currentTime = (seek.value / 1000) * audio.duration; scrubbing = false; });
-  document.addEventListener("keydown", (e) => { if (e.code === "Space" && !player.hidden && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); } });
+  if (sel) sel.addEventListener("change", renderArchive);
+  const sermonSearch = $("#sermonSearch");
+  if (sermonSearch) sermonSearch.addEventListener("input", renderArchive);
+
+  if (audio && player) {
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-idx]"); if (!b) return;
+      const i = Number(b.dataset.idx);
+      if (i === current) toggle(); else load(i);
+    });
+    $("#pPlay")?.addEventListener("click", toggle);
+    $("#pPrev")?.addEventListener("click", () => current > 0 && load(current - 1));
+    $("#pNext")?.addEventListener("click", () => current < sermons.length - 1 && load(current + 1));
+    $("#pClose")?.addEventListener("click", () => { audio.pause(); audio.removeAttribute("src"); audio.load(); current = -1; player.hidden = true; document.body.classList.remove("has-player"); sync(); });
+    const speeds = [1, 1.25, 1.5, 2, 0.75]; let si = 0;
+    $("#pSpeed")?.addEventListener("click", () => { si = (si + 1) % speeds.length; audio.playbackRate = speeds[si]; $("#pSpeed").textContent = `${speeds[si]}×`; });
+    const seek = $("#pSeek"); let scrubbing = false;
+    if (seek) {
+      audio.addEventListener("timeupdate", () => { if (scrubbing || !audio.duration) return; const p = audio.currentTime / audio.duration; seek.value = Math.round(p * 1000); seek.style.setProperty("--pct", `${p * 100}%`); $("#pCur").textContent = mmss(audio.currentTime); });
+      seek.addEventListener("input", () => { scrubbing = true; seek.style.setProperty("--pct", `${seek.value / 10}%`); $("#pCur").textContent = mmss((seek.value / 1000) * (audio.duration || 0)); });
+      seek.addEventListener("change", () => { if (audio.duration) audio.currentTime = (seek.value / 1000) * audio.duration; scrubbing = false; });
+    }
+    audio.addEventListener("loadedmetadata", () => { if ($("#pDur")) $("#pDur").textContent = mmss(audio.duration); });
+    audio.addEventListener("play", sync); audio.addEventListener("pause", sync);
+    audio.addEventListener("ended", () => current < sermons.length - 1 && load(current + 1));
+    audio.addEventListener("error", () => { if (audio.getAttribute("src")) toast("Không tải được file âm thanh. Kiểm tra lại đường dẫn của bài giảng."); });
+    document.addEventListener("keydown", (e) => { if (e.code === "Space" && !player.hidden && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); } });
+  }
 
   /* ---------- Next occurrence of a service (Singapore time) ---------- */
   function nextOccurrence(svc) {
@@ -97,7 +131,8 @@
     if (D.verses?.length) {
       const now = new Date(), start = new Date(now.getFullYear(), 0, 0);
       const v = D.verses[Math.floor((now - start) / 864e5) % D.verses.length];
-      $("#verseText").textContent = `“${v.text}”`; $("#verseRef").textContent = v.ref;
+      if ($("#verseText")) $("#verseText").textContent = `“${v.text}”`;
+      if ($("#verseRef")) $("#verseRef").textContent = v.ref;
     }
 
     /* Timetable + hero line + calendar */
@@ -107,9 +142,9 @@
     if (tt) {
       tt.innerHTML = services.map((s) => `
         <li>
-          <div class="day">${DAY[Number(s.weekday)] || ""}<b>${esc(s.time)}</b></div>
+          <div class="day">${DAY[Number(s.weekday)] || ""}<b>${esc(fmtTime(s))}</b></div>
           <div>
-            <h3>${esc(s.title)}${isLive(s) ? '<span class="live">Đang nhóm</span>' : ""}</h3>
+            <h3>${esc(s.title)}${isLive(s) ? `<span class="live">${IS_EN ? "Live now" : "Đang nhóm"}</span>` : ""}</h3>
             <p class="where">${esc(s.where)}</p>
             <p class="desc">${esc(s.desc)}</p>
           </div>
@@ -118,22 +153,32 @@
     if (primary) {
       const n = nextOccurrence(primary);
       const when = $("#heroWhen");
+      const timeDisp = fmtTime(primary);
       if (n && when) {
         const sgToday = new Date(new Date().toLocaleString("en-US", { timeZone: TZ })); sgToday.setHours(0, 0, 0, 0);
         const day0 = new Date(n.sg); day0.setHours(0, 0, 0, 0);
         const diffDays = Math.round((day0 - sgToday) / 864e5);
-        const dayWord = diffDays === 0 ? "Hôm nay" : diffDays === 1 ? "Ngày mai" : `${DAY[Number(primary.weekday)]} ${n.sg.getDate()}/${n.sg.getMonth() + 1}`;
-        when.textContent = isLive(primary) ? `Đang nhóm lại lúc này tại ${primary.where}` : `${dayWord}, ${primary.time} tại ${primary.where}`;
+        const dayWord = diffDays === 0
+          ? (IS_EN ? "Today" : "Hôm nay")
+          : diffDays === 1
+            ? (IS_EN ? "Tomorrow" : "Ngày mai")
+            : (IS_EN ? EN_DATE_FMT.format(n.sg) : `${DAY[Number(primary.weekday)]} ${n.sg.getDate()}/${n.sg.getMonth() + 1}`);
+        const heroPlace = primary.heroWhere || primary.where;
+        when.textContent = isLive(primary)
+          ? (IS_EN ? `Worshiping together right now at ${heroPlace}` : `Đang nhóm lại lúc này tại ${heroPlace}`)
+          : `${dayWord}, ${timeDisp} · ${heroPlace}`;
       }
       const cal = $("#locCalLink");
       if (cal && n) {
         const ics = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
         const end = new Date(n.at.getTime() + (primary.durationMin || 120) * 6e4);
         const byday = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"][Number(primary.weekday)];
+        const fullLoc = [D.location?.address, D.location?.floor].filter(Boolean).join(" — ");
+        const churchName = (IS_EN && D.church?.nameEn) || D.church?.name || "";
         const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VEC Singapore//VI", "BEGIN:VEVENT",
           `UID:vec-sg-${primary.weekday}-${String(primary.time).replace(":", "")}@vec.church`, `DTSTAMP:${ics(new Date())}`,
           `DTSTART:${ics(n.at)}`, `DTEND:${ics(end)}`, `RRULE:FREQ=WEEKLY;BYDAY=${byday}`,
-          `SUMMARY:${primary.title} - ${D.church?.name || ""}`, `LOCATION:${D.location?.name || ""}, ${D.location?.address || ""}`,
+          `SUMMARY:${primary.title} - ${churchName}`, `LOCATION:${fullLoc}`,
           "END:VEVENT", "END:VCALENDAR"].join("\r\n");
         cal.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(body);
       }
@@ -142,12 +187,22 @@
     /* Place */
     if (D.location) {
       const L = D.location;
-      $("#locName").textContent = L.name; $("#locAddr").textContent = L.address; $("#locNote").textContent = L.note || "";
-      $("#footerAddr").textContent = L.address;
+      if ($("#locName")) $("#locName").textContent = L.name;
+      if ($("#locAddr")) $("#locAddr").textContent = L.address;
+      if ($("#locFloor")) {
+        $("#locFloor").textContent = L.floor || "";
+        $("#locFloor").hidden = !L.floor;
+      }
+      if ($("#locNote")) $("#locNote").textContent = L.note || "";
+      if ($("#footerAddr")) $("#footerAddr").textContent = L.address;
+      if ($("#footerFloor")) {
+        $("#footerFloor").textContent = L.floor || "";
+        $("#footerFloor").hidden = !L.floor;
+      }
       const q = encodeURIComponent(L.mapQuery || L.address);
-      $("#locMapLink").href = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+      if ($("#locMapLink")) $("#locMapLink").href = L.mapUrl || `https://www.google.com/maps/dir/?api=1&destination=${q}`;
       const frame = $("#locMapFrame"), src = `https://www.google.com/maps?q=${q}&output=embed&z=16`;
-      if (frame.getAttribute("src") !== src) frame.src = src;
+      if (frame && frame.getAttribute("src") !== src) frame.src = src;
     }
 
     /* Bulletin */
@@ -170,7 +225,7 @@
       ev.innerHTML = up.length ? up.map((e) => {
         const d = parse(e.date);
         return `<li><div class="d">${d.getDate()}<small>${DAY_SHORT[d.getDay()]}, tháng ${d.getMonth() + 1}</small></div><div><h4>${esc(e.title)}</h4><p>${esc([e.time, e.where].filter(Boolean).join(", "))}</p></div></li>`;
-      }).join("") : '<li class="empty">Chưa có ngày nào được lên lịch. Xem lại sau giờ nhóm Chúa Nhật.</li>';
+      }).join("") : '<li class="empty">Chưa có ngày nào được lên lịch.</li>';
     }
 
     /* Ministries */
@@ -180,26 +235,43 @@
     }
 
     /* About / footer */
-    if (D.church?.founded) { $("#foundedYear").textContent = D.church.founded; $("#foundedYear2").textContent = D.church.founded; }
+    if (D.church?.founded) {
+      if ($("#foundedYear")) $("#foundedYear").textContent = D.church.founded;
+      if ($("#foundedYear2")) $("#foundedYear2").textContent = D.church.founded;
+    }
 
     /* Contact */
     const cl = $("#contactList");
     if (cl && D.church) {
       const C = D.church, L = D.location || {};
+      const mapHref = L.mapUrl || (L.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(L.mapQuery || L.address)}` : "");
+      const addrHtml = L.address
+        ? (mapHref ? `<a href="${esc(mapHref)}" target="_blank" rel="noopener">${esc(L.address)}</a>` : `${esc(L.address)}`) +
+          (L.floor ? `<span class="contact-sub">${esc(L.floor)}</span>` : "")
+        : "";
+      const schedHtml = services.length
+        ? services.map((s) => `${DAY[Number(s.weekday)]}, ${esc(fmtTime(s))}${/zoom/i.test(s.where || "") ? " (Zoom)" : ""}`).join(" · ")
+        : "";
       const rows = [
+        C.phone && [IS_EN ? "Phone" : "Điện thoại", `<a href="tel:${esc(String(C.phone).replace(/\s/g, ""))}">${esc(C.phone)}</a>`],
         C.email && ["Email", `<a href="mailto:${esc(C.email)}">${esc(C.email)}</a>`],
-        C.phone && ["Điện thoại", `<a href="tel:${esc(String(C.phone).replace(/\s/g, ""))}">${esc(C.phone)}</a>`],
-        C.whatsapp && ["WhatsApp", `<a href="https://wa.me/${esc(String(C.whatsapp).replace(/\D/g, ""))}" target="_blank" rel="noopener">Nhắn tin qua WhatsApp</a>`],
-        C.zalo && ["Zalo", `<a href="${esc(C.zalo)}" target="_blank" rel="noopener">Nhóm Zalo Hội Thánh</a>`],
-        L.address && ["Nơi nhóm", `${esc(L.name)}<br>${esc(L.address)}`],
-        primary && ["Giờ nhóm chính", `${DAY[Number(primary.weekday)]} ${esc(primary.time)}`],
+        C.whatsapp && ["WhatsApp", `<a href="https://wa.me/${esc(String(C.whatsapp).replace(/\D/g, ""))}" target="_blank" rel="noopener">${IS_EN ? "Message on WhatsApp" : "Nhắn tin qua WhatsApp"}</a>`],
+        C.zalo && ["Zalo", `<a href="${esc(C.zalo)}" target="_blank" rel="noopener">${IS_EN ? "Church Zalo Group" : "Nhóm Zalo Hội Thánh"}</a>`],
+        addrHtml && [IS_EN ? "Location" : "Nơi nhóm", addrHtml],
+        schedHtml && [IS_EN ? "Service Times" : "Giờ nhóm", schedHtml],
       ].filter(Boolean);
       cl.innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
       const soc = [C.facebook && ["Facebook", C.facebook], C.youtube && ["YouTube", C.youtube]].filter(Boolean);
-      $("#footerSocial").innerHTML = soc.map(([k, v]) => `<li><a href="${esc(v)}" target="_blank" rel="noopener">${k}</a></li>`).join("");
+      const socEl = $("#footerSocial");
+      if (socEl) {
+        socEl.innerHTML = soc.map(([k, v]) => `<li><a href="${esc(v)}" target="_blank" rel="noopener">${k}</a></li>`).join("");
+        socEl.hidden = soc.length === 0;
+      }
+      const fg = $("#footGrid");
+      if (fg) fg.classList.toggle("foot-grid-2", soc.length === 0);
     }
 
-    /* Sermons */
+    /* Sermons (optional when #latest / #sermonList are in DOM) */
     const playingSrc = current >= 0 && sermons[current] ? sermons[current].audio : null;
     sermons = [...(D.sermons || [])].filter((s) => s.title).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     current = playingSrc ? sermons.findIndex((s) => s.audio === playingSrc) : -1;
@@ -227,13 +299,15 @@
       const heroLink = $("#heroSermonLink"); if (heroLink && s) heroLink.textContent = `Nghe bài giảng “${s.title}”`;
     }
 
-    const keep = sel.value;
-    sel.innerHTML = '<option value="">Tất cả loạt bài</option>';
-    [...new Set(sermons.map((s) => s.series).filter(Boolean))].forEach((n) => { const o = document.createElement("option"); o.value = o.textContent = n; sel.appendChild(o); });
-    sel.value = [...sel.options].some((o) => o.value === keep) ? keep : "";
-    renderArchive();
+    if (sel) {
+      const keep = sel.value;
+      sel.innerHTML = '<option value="">Tất cả loạt bài</option>';
+      [...new Set(sermons.map((s) => s.series).filter(Boolean))].forEach((n) => { const o = document.createElement("option"); o.value = o.textContent = n; sel.appendChild(o); });
+      sel.value = [...sel.options].some((o) => o.value === keep) ? keep : "";
+      renderArchive();
+    }
 
-    /* Bible study */
+    /* Bible study (optional when #studyList is in DOM) */
     const sl = $("#studyList");
     if (sl) {
       const studies = [...(D.studies || [])].filter((s) => s.title).sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -250,20 +324,22 @@
             ${s.video ? `<a href="${esc(s.video)}" target="_blank" rel="noopener">${EXT} ${isYouTube(s.video) ? "YouTube" : "Video"}</a>` : ""}
           </span>
         </li>`).join("");
-      $("#studyEmpty").hidden = studies.length > 0;
+      if ($("#studyEmpty")) $("#studyEmpty").hidden = studies.length > 0;
     }
     sync();
   }
 
   function renderArchive() {
-    const q = $("#sermonSearch").value.trim().toLowerCase(), series = sel.value;
+    const listEl = $("#sermonList");
+    if (!listEl) return;
+    const q = ($("#sermonSearch")?.value || "").trim().toLowerCase(), series = sel ? sel.value : "";
     const rows = sermons.filter((s) => (!series || s.series === series) && (!q || [s.title, s.speaker, s.scripture, s.series, s.summary].join(" ").toLowerCase().includes(q)));
-    $("#sermonList").innerHTML = rows.map((s) => {
+    listEl.innerHTML = rows.map((s) => {
       const i = sermons.indexOf(s);
       const act = s.audio
         ? `<button class="play" data-idx="${i}" aria-label="Nghe ${esc(s.title)}">${PLAY}</button><a href="${esc(s.audio)}" download aria-label="Tải ${esc(s.title)}">${DL}</a>`
         : s.video ? `<a href="${esc(s.video)}" target="_blank" rel="noopener" aria-label="Xem ${esc(s.title)}">${EXT}</a>` : "";
-      return `<li data-idx="${i}" class="${i === current && !audio.paused ? "playing" : ""}">
+      return `<li data-idx="${i}" class="${i === current && audio && !audio.paused ? "playing" : ""}">
         <span class="date">${dmy(s.date)}</span>
         <div><h4>${esc(s.title)}</h4><p class="speaker">${esc(s.speaker)}${s.series ? `, ${esc(s.series)}` : ""}</p></div>
         <span class="scripture">${esc(s.scripture)}</span>
@@ -271,11 +347,12 @@
         <span class="act">${act}</span>
       </li>`;
     }).join("");
-    $("#sermonEmpty").hidden = rows.length > 0;
+    if ($("#sermonEmpty")) $("#sermonEmpty").hidden = rows.length > 0;
   }
 
   /* ---------- Player ---------- */
   function load(i) {
+    if (!audio || !player) return;
     const s = sermons[i]; if (!s || !s.audio) return;
     current = i; audio.src = s.audio; audio.load();
     $("#pTitle").textContent = s.title; $("#pSub").textContent = [s.speaker, s.scripture, dmy(s.date)].filter(Boolean).join(", ");
@@ -288,10 +365,12 @@
       navigator.mediaSession.setActionHandler("nexttrack", () => current < sermons.length - 1 && load(current + 1));
     }
   }
-  function toggle() { if (audio.src) audio.paused ? audio.play() : audio.pause(); }
+  function toggle() { if (audio && audio.src) audio.paused ? audio.play() : audio.pause(); }
   function sync() {
+    if (!audio) return;
     const on = !audio.paused && !!audio.src;
-    $("#iconPlay").hidden = on; $("#iconPause").hidden = !on;
+    if ($("#iconPlay")) $("#iconPlay").hidden = on;
+    if ($("#iconPause")) $("#iconPause").hidden = !on;
     $$("#sermonList li").forEach((li) => li.classList.toggle("playing", Number(li.dataset.idx) === current && on));
     $$("#latest .button").forEach((b) => b.classList.toggle("playing", Number(b.dataset.idx) === current && on));
   }

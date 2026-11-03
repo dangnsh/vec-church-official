@@ -3,14 +3,17 @@ items:
   - title: "Thờ phượng Chúa Nhật"
     weekday: 0
     time: "17:15"
+    timeLabel: "5:15 PM"
     durationMin: 120
-    where: "Queenstown Baptist Church"
-    desc: "Ca ngợi, cầu nguyện và nghe giảng Lời Chúa bằng tiếng Việt. Có chương trình Thiếu nhi song song."
+    where: "Queenstown Baptist Church — Tầng 3 (Hall of Hope)"
+    heroWhere: "Queenstown Baptist Church"
+    desc: "Ca ngợi Chúa, cầu nguyện và nghe giảng Lời Chúa bằng tiếng Việt mỗi chiều Chúa Nhật. Hội Thánh luôn có thông dịch tiếng Anh và tiếng Hoa cho người nước ngoài đến tham dự cùng."
     primary: true
-  - title: "Học Kinh Thánh & Cầu nguyện"
+  - title: "Học Kinh Thánh"
     weekday: 4
     time: "20:00"
+    timeLabel: "8:00 PM"
     durationMin: 90
-    where: "Trực tuyến (Zoom) & tại nhà tín hữu"
-    desc: "Cùng đào sâu Lời Chúa theo từng sách và cầu thay cho nhau giữa tuần."
+    where: "Trực tuyến qua Zoom"
+    desc: "Cùng học Lời Chúa và cầu nguyện chung mỗi tối Thứ Năm qua Zoom."
     primary: false

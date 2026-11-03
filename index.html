@@ -4,21 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hội Thánh Tin Lành Việt Nam tại Singapore</title>
-  <meta name="description" content="Hội Thánh Tin Lành Việt Nam tại Singapore — giờ nhóm, sinh hoạt trong tuần và bài giảng Chúa Nhật dành cho tín hữu người Việt tại Singapore." />
+  <meta name="description" content="Hội Thánh Tin Lành Việt Nam tại Singapore — thờ phượng Chúa mỗi Chúa Nhật 5:15 PM tại Tầng 3, Queenstown Baptist Church (495 Margaret Drive)." />
   <meta property="og:title" content="Hội Thánh Tin Lành Việt Nam tại Singapore" />
-  <meta property="og:description" content="Giờ nhóm, sinh hoạt trong tuần và bài giảng Chúa Nhật." />
+  <meta property="og:description" content="Thờ phượng Chúa mỗi Chúa Nhật lúc 5:15 PM tại Tầng 3, Queenstown Baptist Church (495 Margaret Drive, Singapore 149305)." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://vec.church" />
+  <meta property="og:url" content="https://vec.church/" />
+  <link rel="alternate" hreflang="vi" href="https://vec.church/" />
+  <link rel="alternate" hreflang="en" href="https://vec.church/en/" />
   <meta name="theme-color" content="#0F2D5C" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./lib/three/esm/three.module.js",
+      "three/addons/": "./lib/three/esm/addons/"
+    }
+  }
+  </script>
 
 </head>
-<body>
+<body class="in-scroll-world">
 
 <header class="masthead" id="masthead">
   <div class="wrap masthead-row">
@@ -28,12 +38,9 @@
     </a>
     <nav class="menu" id="menu" aria-label="Mục chính">
       <a href="#gio-nhom">Giờ nhóm</a>
-      <a href="#tuan-nay">Tuần này</a>
-      <a href="#bai-giang">Bài giảng</a>
-      <a href="#hoc-kinh-thanh">Học Kinh Thánh</a>
-      <a href="#ban-nganh">Ban ngành</a>
       <a href="#ve-hoi-thanh">Về Hội Thánh</a>
       <a href="#lien-he">Liên hệ</a>
+      <a class="lang-switch" href="en/" lang="en" hreflang="en" aria-label="Switch to English">EN</a>
     </nav>
     <button class="menu-btn" id="menuBtn" aria-controls="menu" aria-expanded="false">Mục lục</button>
   </div>
@@ -41,32 +48,58 @@
 
 <main id="top">
 
-  <!-- Hero: the one bold moment on the page -->
-  <section class="hero" id="hero">
-    <canvas id="scene" aria-hidden="true"></canvas>
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="hero-when" id="heroWhen">Chúa Nhật này</p>
-        <h1 class="hero-title">
-          <span>Mời bạn đến</span>
-          <span>thờ phượng Chúa</span>
-          <span>cùng gia đình</span>
-          <span>người Việt tại Singapore.</span>
-        </h1>
-        <p class="hero-lead">Chúng tôi nhóm lại mỗi Chúa Nhật để ca ngợi Chúa, nghe Lời Ngài bằng tiếng Việt và nâng đỡ nhau trong đời sống xa quê. Dù bạn mới đến Singapore hay đã ở lâu, chỗ ngồi luôn sẵn dành cho bạn.</p>
-        <div class="hero-actions">
-          <a class="button" href="#gio-nhom">Xem giờ nhóm và đường đi</a>
-          <a class="link-arrow" href="#bai-giang" id="heroSermonLink">Nghe bài giảng tuần trước</a>
+  <!-- Hero: 3D Scroll Journey (Sculpted Meteorite Cross -> Crystalline Quartz Cross -> 4,600-Point Cross of Light) -->
+  <section class="hero scroll-world" id="hero">
+    <div class="scroll-stage" id="scrollStage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+
+      <div class="wrap story-layer">
+        <!-- Beat 1: Dark Fractured Meteorite Cross with Glowing Amber Veins (Igloo.inc Specimen #2) -->
+        <div class="story-beat beat-left is-active" data-from="0.00" data-to="0.32">
+          <p class="story-kicker">Thập tự giá · Ê-sai 53:5</p>
+          <h2 class="story-heading">Từ thương tích<br />hóa bình an.</h2>
+          <p class="story-body">“Nhưng Người đã vì tội lỗi của chúng ta mà bị vết, vì gian ác của chúng ta mà bị thương. Bởi sự trừng phạt Người chịu, chúng ta được bình an, bởi lằn roi Người mang, chúng ta được lành bệnh.”</p>
+        </div>
+
+        <!-- Beat 2: Transfiguration into Crystalline Alabaster & Quartz (Igloo.inc Specimen #3) -->
+        <div class="story-beat beat-right" data-from="0.40" data-to="0.68">
+          <p class="story-kicker">Ánh sáng sự sống · Giăng 1:4–5</p>
+          <h2 class="story-heading">Ánh sáng soi<br />trong bóng tối.</h2>
+          <p class="story-body">“Trong Ngài có sự sống, sự sống là ánh sáng cho loài người. Ánh sáng soi trong bóng tối, nhưng bóng tối không tiếp nhận ánh sáng.”</p>
         </div>
       </div>
+
+      <!-- Beat 3 (Finale): Main VEC.CHURCH Invitation + 4,600-Point Cross of Light -->
+      <div class="wrap hero-grid story-finale" id="heroFinale" data-from="0.76" data-to="1.01">
+        <div class="hero-copy">
+          <p class="hero-when" id="heroWhen">Chúa Nhật hằng tuần, 5:15 PM · Queenstown Baptist Church</p>
+          <h1 class="hero-title">
+            <span>Mời bạn đến</span>
+            <span>thờ phượng Chúa</span>
+            <span>cùng gia đình</span>
+            <span>người Việt tại Singapore.</span>
+          </h1>
+          <p class="hero-lead">Chúng tôi nhóm lại mỗi Chúa Nhật lúc 5:15 chiều để ca ngợi Chúa, nghe Lời Ngài bằng tiếng Việt và nâng đỡ nhau trong đời sống xa quê. Dù bạn mới đến Singapore hay đã ở lâu, chỗ ngồi luôn sẵn dành cho bạn.</p>
+          <div class="hero-actions">
+            <a class="button" href="#gio-nhom">Xem giờ nhóm và đường đi</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Editorial Scroll Controls -->
+      <div class="wrap stage-chrome" id="stageChrome">
+        <span class="scroll-cue" id="scrollCue">Cuộn xuống để chiêm ngưỡng ↓</span>
+        <a class="skip-intro" id="skipIntro" href="#gio-nhom">Bỏ qua mở đầu ↓</a>
+      </div>
+      <div class="scroll-progress" aria-hidden="true"><span id="scrollBar"></span></div>
     </div>
   </section>
 
-  <!-- Verse of the day -->
+  <!-- Verse of the day (Bản Hiệu Đính 2010) -->
   <section class="verse-row">
     <div class="wrap verse">
-      <p id="verseText">“Hãy đến cùng Ta, hết thảy những kẻ mệt mỏi và gánh nặng, Ta sẽ cho các ngươi được yên nghỉ.”</p>
-      <p class="verse-ref" id="verseRef">Ma-thi-ơ 11:28</p>
+      <p id="verseText">“Vì Đức Chúa Trời yêu thương thế gian đến nỗi đã ban Con Một của Ngài, hầu cho hễ ai tin Con ấy không bị hư mất mà được sự sống đời đời.”</p>
+      <p class="verse-ref" id="verseRef">Giăng 3:16</p>
     </div>
   </section>
 
@@ -75,88 +108,24 @@
     <div class="wrap">
       <header class="block-head">
         <h2>Giờ nhóm</h2>
-        <p>Các buổi nhóm cố định trong tuần. Giờ theo múi giờ Singapore.</p>
+        <p>Thờ phượng Chúa Nhật lúc 5:15 PM và Học Kinh Thánh mỗi Thứ Năm lúc 8:00 PM qua Zoom (theo múi giờ Singapore).</p>
       </header>
 
       <div class="two-col">
         <ol class="timetable" id="timetable"><!-- from data.js --></ol>
 
         <aside class="place">
-          <h3 id="locName">Queenstown Baptist Church</h3>
-          <p class="place-addr" id="locAddr">495 Margaret Drive, Singapore 149305</p>
+          <h3 id="locName">Hội Thánh Tin Lành Việt Nam (Singapore)</h3>
+          <p class="place-addr" id="locAddr">Queenstown Baptist Church, 495 Margaret Drive, Singapore 149305</p>
+          <p class="place-floor" id="locFloor">Tầng 3 (Hall of Hope)</p>
           <p class="place-note" id="locNote"></p>
           <div class="place-map"><iframe id="locMapFrame" title="Bản đồ đến nơi nhóm" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src=""></iframe></div>
           <p class="place-actions">
-            <a class="button button-small" id="locMapLink" target="_blank" rel="noopener" href="#">Mở chỉ đường</a>
+            <a class="button button-small" id="locMapLink" target="_blank" rel="noopener" href="https://maps.app.goo.gl/NK8UqSdqmQAh9buQ9">Mở chỉ đường</a>
             <a class="link-arrow" id="locCalLink" href="#" download="tho-phuong-chua-nhat.ics">Thêm vào lịch của bạn</a>
           </p>
         </aside>
       </div>
-    </div>
-  </section>
-
-  <!-- This week -->
-  <section class="block block-tint" id="tuan-nay">
-    <div class="wrap">
-      <header class="block-head">
-        <h2>Tuần này</h2>
-        <p>Thông báo từ Ban Chấp Sự và những ngày sắp tới cần ghi nhớ.</p>
-      </header>
-      <div class="two-col two-col-wide">
-        <div>
-          <h3 class="sub">Thông báo</h3>
-          <ul class="bulletin" id="announceList"></ul>
-        </div>
-        <div>
-          <h3 class="sub">Sắp tới</h3>
-          <ul class="agenda" id="eventList"></ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Sermons -->
-  <section class="block" id="bai-giang">
-    <div class="wrap">
-      <header class="block-head">
-        <h2>Bài giảng</h2>
-        <p>Nghe lại sứ điệp Chúa Nhật trên trang này hoặc tải về nghe khi đi làm, đi học.</p>
-      </header>
-
-      <article class="latest" id="latest"><!-- from data.js --></article>
-
-      <div class="archive-head">
-        <h3 class="sub">Các bài trước</h3>
-        <div class="archive-tools">
-          <label class="field"><span class="sr-only">Tìm bài giảng</span><input type="search" id="sermonSearch" placeholder="Tìm tựa đề, diễn giả, đoạn Kinh Thánh" /></label>
-          <label class="field"><span class="sr-only">Loạt bài</span><select id="seriesSelect"><option value="">Tất cả loạt bài</option></select></label>
-        </div>
-      </div>
-      <ol class="archive" id="sermonList"></ol>
-      <p class="empty" id="sermonEmpty" hidden>Không có bài nào khớp. Thử từ khoá khác hoặc chọn “Tất cả loạt bài”.</p>
-    </div>
-  </section>
-
-  <!-- Bible study -->
-  <section class="block block-tint" id="hoc-kinh-thanh">
-    <div class="wrap">
-      <header class="block-head">
-        <h2>Học Kinh Thánh</h2>
-        <p>Bài học giữa tuần để đọc trước ở nhà, xem lại nếu vắng mặt, hoặc dùng cho nhóm nhỏ.</p>
-      </header>
-      <ol class="studies" id="studyList"></ol>
-      <p class="empty" id="studyEmpty" hidden>Chưa có bài học nào được đăng.</p>
-    </div>
-  </section>
-
-  <!-- Ministries -->
-  <section class="block" id="ban-nganh">
-    <div class="wrap">
-      <header class="block-head">
-        <h2>Ban ngành</h2>
-        <p>Nơi mỗi người góp phần phục vụ. Nếu muốn tham gia, hãy nói với bất kỳ ai trong Ban Chấp Sự sau giờ nhóm.</p>
-      </header>
-      <dl class="ministries" id="ministryList"></dl>
     </div>
   </section>
 
@@ -169,10 +138,10 @@
       <div class="prose">
         <p>Hội Thánh Tin Lành Việt Nam tại Singapore bắt đầu nhóm lại từ năm <span id="foundedYear">2009</span>, khi một nhóm nhỏ tín hữu người Việt đang học tập và làm việc tại đây tìm đến nhau để cùng thờ phượng bằng tiếng mẹ đẻ. Đến nay Hội Thánh là mái nhà chung của sinh viên, người lao động, các gia đình trẻ và những người Việt định cư lâu năm ở Singapore.</p>
         <p>Chúng tôi tin Kinh Thánh là Lời Đức Chúa Trời, tin Chúa Giê-xu Christ là Cứu Chúa duy nhất, và sống để làm vinh hiển danh Ngài qua bốn việc giản dị: thờ phượng, thông công, học Lời Chúa và chia sẻ Tin Lành cho đồng hương.</p>
-        <p>Hội Thánh nhóm tại cơ sở của Queenstown Baptist Church và sinh hoạt trong mối thông công với các Hội Thánh Tin Lành Việt Nam hải ngoại.</p>
+        <p>Hội Thánh nhóm thờ phượng vào lúc 5:15 chiều mỗi Chúa Nhật tại cơ sở Queenstown Baptist Church (495 Margaret Drive, Tầng 3) và học Kinh Thánh lúc 8:00 tối mỗi Thứ Năm qua Zoom. Mỗi buổi nhóm Chúa Nhật đều có thông dịch trực tiếp tiếng Anh và tiếng Hoa để người nước ngoài, người phối ngẫu và bạn bè quốc tế có thể thoải mái tham dự cùng.</p>
       </div>
       <figure class="about-figure">
-        <blockquote>“Vì nơi nào có hai ba người nhân danh Ta nhóm nhau lại, thì Ta ở giữa họ.”</blockquote>
+        <blockquote>“Vì nơi nào có hai, ba người nhân danh Ta họp nhau lại thì Ta sẽ ở giữa họ.”</blockquote>
         <figcaption>Ma-thi-ơ 18:20</figcaption>
       </figure>
     </div>
@@ -194,8 +163,8 @@
           </div>
           <label class="field"><span>Bạn cần gì?</span>
             <select name="topic">
-              <option>Xin cầu thay</option>
               <option>Muốn đến nhóm lần đầu</option>
+              <option>Xin cầu thay</option>
               <option>Tìm hiểu về Chúa</option>
               <option>Cần thăm viếng hoặc giúp đỡ</option>
               <option>Việc khác</option>
@@ -213,57 +182,39 @@
 </main>
 
 <footer class="foot">
-  <div class="wrap foot-grid">
+  <div class="wrap foot-grid" id="footGrid">
     <div>
       <p class="foot-name">Hội Thánh Tin Lành Việt Nam tại Singapore</p>
       <p class="foot-sub">Vietnamese Evangelical Church (Singapore), nhóm lại từ <span id="foundedYear2">2009</span></p>
       <p class="foot-sub" id="footerAddr"></p>
+      <p class="foot-sub" id="footerFloor"></p>
     </div>
     <ul class="foot-links">
       <li><a href="#gio-nhom">Giờ nhóm</a></li>
-      <li><a href="#tuan-nay">Tuần này</a></li>
-      <li><a href="#bai-giang">Bài giảng</a></li>
+      <li><a href="#ve-hoi-thanh">Về Hội Thánh</a></li>
       <li><a href="#lien-he">Liên hệ</a></li>
+      <li><a href="en/" lang="en" hreflang="en">English version →</a></li>
     </ul>
     <ul class="foot-links" id="footerSocial"></ul>
   </div>
   <div class="wrap foot-bottom">
     <small>© <span id="year"></span> Hội Thánh Tin Lành Việt Nam tại Singapore</small>
-    <small>Kinh Thánh trích theo Bản Truyền Thống 1926</small>
   </div>
 </footer>
-
-<!-- Sticky player -->
-<div class="player" id="player" hidden>
-  <audio id="audio" preload="metadata"></audio>
-  <div class="wrap player-row">
-    <button id="pPlay" class="p-play" aria-label="Phát hoặc tạm dừng">
-      <svg id="iconPlay" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-      <svg id="iconPause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" hidden><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-    </button>
-    <div class="p-meta">
-      <p class="p-title" id="pTitle"></p>
-      <p class="p-sub" id="pSub"></p>
-    </div>
-    <div class="p-seek">
-      <span id="pCur">0:00</span>
-      <input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Tua" />
-      <span id="pDur">0:00</span>
-    </div>
-    <div class="p-tools">
-      <button id="pPrev" aria-label="Bài trước"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
-      <button id="pNext" aria-label="Bài kế"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
-      <button id="pSpeed" aria-label="Tốc độ phát">1×</button>
-      <a id="pDownload" download aria-label="Tải về"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></a>
-      <button id="pClose" aria-label="Đóng trình phát">Đóng</button>
-    </div>
-  </div>
-</div>
 
 <script src="js/data.js"></script>
 <script src="js/main.js" defer></script>
 <script src="js/content.js" defer></script>
 <script src="lib/three/three.global.js" defer></script>
-<script src="js/scene.js" defer></script>
+<script type="module" src="js/scroll-world.js"></script>
+<script defer>
+  if (location.protocol === "file:") {
+    document.body.classList.remove("in-scroll-world");
+    document.getElementById("hero")?.classList.remove("scroll-world");
+    const s = document.createElement("script");
+    s.src = "js/scene.js";
+    document.body.appendChild(s);
+  }
+</script>
 </body>
 </html>

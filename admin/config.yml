@@ -136,7 +136,8 @@ collections:
                   - { label: "Thứ Năm", value: 4 }
                   - { label: "Thứ Sáu", value: 5 }
                   - { label: "Thứ Bảy", value: 6 }
-              - { label: "Giờ bắt đầu", name: "time", widget: "string", hint: "Giờ Singapore, dạng 14:00" }
+              - { label: "Giờ bắt đầu", name: "time", widget: "string", hint: "Giờ Singapore 24h, ví dụ: 17:15 hoặc 20:00" }
+              - { label: "Nhãn giờ hiển thị (tuỳ chọn)", name: "timeLabel", widget: "string", required: false, hint: "Ví dụ: 5:15 PM hoặc 8:00 PM" }
               - { label: "Thời lượng (phút)", name: "durationMin", widget: "number", value_type: "int", default: 120 }
               - { label: "Nơi", name: "where", widget: "string" }
               - { label: "Mô tả", name: "desc", widget: "text", required: false }
@@ -165,7 +166,9 @@ collections:
             fields:
               - { label: "Tên nơi nhóm", name: "name", widget: "string" }
               - { label: "Địa chỉ", name: "address", widget: "string" }
+              - { label: "Tầng / Phòng (hiển thị dưới địa chỉ)", name: "floor", widget: "string", required: false }
               - { label: "Ghi chú đường đi", name: "note", widget: "string", required: false }
+              - { label: "Link Google Maps trực tiếp", name: "mapUrl", widget: "string", required: false }
               - { label: "Từ khoá tìm trên Google Maps", name: "mapQuery", widget: "string", required: false }
 
       - name: "ban_nganh"
