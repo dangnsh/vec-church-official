@@ -9,7 +9,7 @@ window.VEC_DATA = {
   church: {
     name: "Vietnamese Evangelical Church (Singapore)",
     nameEn: "Vietnamese Evangelical Church (Singapore)",
-    founded: 2009,
+    founded: 1999,
     email: "info@vec.church",
     phone: "+65 9068 3275",
     whatsapp: "",
