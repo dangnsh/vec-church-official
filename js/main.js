@@ -65,19 +65,26 @@
   const contactForm = $("#contactForm");
   if (contactForm) {
     contactForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const f = new FormData(e.target);
+      const f = new FormData(contactForm);
       if (!f.get("name") || !f.get("contact")) {
+        e.preventDefault();
         return toast(IS_EN
           ? "Please enter your name and email or phone number so we can reply."
           : "Vui lòng điền họ tên và cách liên lạc để chúng tôi hồi âm.");
       }
-      const subject = encodeURIComponent(`[Website${IS_EN ? " EN" : ""}] ${f.get("topic")} – ${f.get("name")}`);
-      const body = encodeURIComponent(IS_EN
-        ? `Name: ${f.get("name")}\nContact: ${f.get("contact")}\nTopic: ${f.get("topic")}\n\n${f.get("message") || ""}`
-        : `Họ tên: ${f.get("name")}\nLiên hệ: ${f.get("contact")}\nChủ đề: ${f.get("topic")}\n\n${f.get("message") || ""}`);
-      window.location.href = `mailto:${D.church?.email || ""}?subject=${subject}&body=${body}`;
+      // Name the email clearly + tag the language, then let Formspree submit.
+      const subj = contactForm.querySelector('input[name="_subject"]');
+      if (subj) subj.value = `[Website${IS_EN ? " EN" : ""}] ${f.get("topic")} – ${f.get("name")}`;
     });
+    // After Formspree redirects back (?sent=1), confirm and clean the URL.
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.get("sent") === "1") {
+        u.searchParams.delete("sent");
+        window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+        toast(IS_EN ? "Thank you! Your message has been sent to the church." : "Cảm ơn bạn! Lời nhắn đã được gửi về Hội Thánh.");
+      }
+    } catch (_) {}
   }
 
   if (sel) sel.addEventListener("change", renderArchive);

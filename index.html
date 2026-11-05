@@ -156,7 +156,9 @@
       </header>
       <div class="two-col">
         <dl class="contact" id="contactList"></dl>
-        <form class="form" id="contactForm" novalidate>
+        <form class="form" id="contactForm" action="https://formspree.io/f/meaanvkw" method="POST" novalidate>
+          <input type="hidden" name="_subject" value="[Website] Lời nhắn từ trang vec.church" />
+          <input type="hidden" name="_next" value="https://vec.church/#lien-he?sent=1" />
           <div class="form-row">
             <label class="field"><span>Họ tên</span><input name="name" required autocomplete="name" /></label>
             <label class="field"><span>Email hoặc số điện thoại</span><input name="contact" required autocomplete="email" /></label>
@@ -173,7 +175,8 @@
           <label class="field"><span>Lời nhắn</span><textarea name="message" rows="5"></textarea></label>
           <div class="form-foot">
             <button class="button" type="submit">Gửi lời nhắn</button>
-            <small>Ứng dụng email của bạn sẽ mở ra với nội dung đã điền sẵn.</small>
+            <a class="button button-whatsapp" href="https://wa.me/6590683275?text=Xin%20ch%C3%A0o%20H%E1%BB%99i%20Th%C3%A1nh%2C%20m%C3%ACnh%20mu%E1%BB%91n%20h%E1%BB%8Fi..." target="_blank" rel="noopener">Nhắn WhatsApp</a>
+            <small>Gửi trực tiếp về hộp thư của Hội Thánh — chúng tôi sẽ sớm hồi âm.</small>
           </div>
         </form>
       </div>

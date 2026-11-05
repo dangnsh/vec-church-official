@@ -155,7 +155,9 @@
       </header>
       <div class="two-col">
         <dl class="contact" id="contactList"></dl>
-        <form class="form" id="contactForm" novalidate>
+        <form class="form" id="contactForm" action="https://formspree.io/f/meaanvkw" method="POST" novalidate>
+          <input type="hidden" name="_subject" value="[Website EN] Message from vec.church" />
+          <input type="hidden" name="_next" value="https://vec.church/en/#contact?sent=1" />
           <div class="form-row">
             <label class="field"><span>Your name</span><input name="name" required autocomplete="name" /></label>
             <label class="field"><span>Email or phone number</span><input name="contact" required autocomplete="email" /></label>
@@ -172,7 +174,8 @@
           <label class="field"><span>Message</span><textarea name="message" rows="5"></textarea></label>
           <div class="form-foot">
             <button class="button" type="submit">Send message</button>
-            <small>Your email app will open with your message pre-filled.</small>
+            <a class="button button-whatsapp" href="https://wa.me/6590683275?text=Hello%20church%2C%20I%20would%20like%20to%20ask..." target="_blank" rel="noopener">WhatsApp us</a>
+            <small>Sent straight to our church inbox — we will get back to you soon.</small>
           </div>
         </form>
       </div>

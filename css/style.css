@@ -56,6 +56,8 @@ svg { display: block; }
   transition: background 0.2s var(--ease);
 }
 .button:hover { background: var(--blue-deep); color: #fff; }
+.button-whatsapp { background: #1FA855; }
+.button-whatsapp:hover { background: #178E46; color: #fff; }
 .button-small { padding: 0.6rem 1rem; font-size: 0.9rem; }
 .link-arrow { font-family: var(--sans); font-weight: 500; font-size: 0.95rem; color: var(--blue); border-bottom: 1px solid currentColor; padding-bottom: 1px; }
 .link-arrow:hover { color: var(--blue-deep); }
