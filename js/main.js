@@ -32,9 +32,8 @@
   const EXT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>';
   const isYouTube = (u) => /youtu\.?be/.test(u || "");
 
-  const fmtTime = (svc) => {
-    if (svc?.timeLabel) return svc.timeLabel;
-    const raw = String(svc?.time || "").trim();
+  const fmtTimeStr = (raw0) => {
+    const raw = String(raw0 || "").trim();
     const m = /^(\d{1,2}):(\d{2})$/.exec(raw);
     if (!m) return raw;
     const hh = Number(m[1]), mm = m[2];
@@ -42,6 +41,7 @@
     const h12 = hh % 12 || 12;
     return `${h12}:${mm} ${ap}`;
   };
+  const fmtTime = (svc) => svc?.timeLabel || fmtTimeStr(svc?.time);
 
   /* ---------- State shared between render() and the player ---------- */
   let D = window.VEC_DATA || {};
@@ -120,14 +120,22 @@
   }
 
   /* ---------- Next occurrence of a service (Singapore time) ---------- */
+  const dateISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const overrideFor = (svc, d) => (svc?.overrides || []).find((o) => o && o.date === dateISO(d)) || null;
+  const timeTextOf = (svc, ov) => (ov && (ov.timeLabel || ov.time)) ? (ov.timeLabel || fmtTimeStr(ov.time)) : fmtTime(svc);
+
   function nextOccurrence(svc) {
-    const [hh, mm] = String(svc.time || "0:0").split(":").map(Number);
     const now = new Date();
     const sg = new Date(now.toLocaleString("en-US", { timeZone: TZ }));
     const offset = sg - now;
     for (let add = 0; add < 8; add++) {
-      const d = new Date(sg); d.setDate(sg.getDate() + add); d.setHours(hh, mm, 0, 0);
-      if (d.getDay() === Number(svc.weekday) && d.getTime() + (svc.durationMin || 90) * 6e4 > sg.getTime()) return { at: new Date(d - offset), sg: d };
+      const d = new Date(sg); d.setDate(sg.getDate() + add); d.setHours(0, 0, 0, 0);
+      if (d.getDay() !== Number(svc.weekday)) continue;
+      const ov = overrideFor(svc, d) || {};
+      const [hh, mm] = String(ov.time || svc.time || "0:0").split(":").map(Number);
+      d.setHours(hh, mm, 0, 0);
+      const dur = ov.durationMin ?? svc.durationMin ?? 90;
+      if (d.getTime() + dur * 6e4 > sg.getTime()) return { at: new Date(d - offset), sg: d, ov };
     }
     return null;
   }
@@ -150,20 +158,28 @@
     primary = services.find((s) => s.primary) || services[0] || null;
     const tt = $("#timetable");
     if (tt) {
-      tt.innerHTML = services.map((s) => `
+      tt.innerHTML = services.map((s) => {
+        const n = nextOccurrence(s);
+        const ov = n && n.ov && (n.ov.time || n.ov.timeLabel || n.ov.where || n.ov.note) ? n.ov : null;
+        const timeTxt = timeTextOf(s, ov);
+        const where = (ov && (ov.heroWhere || ov.where)) ? (ov.where || s.where) : s.where;
+        return `
         <li>
-          <div class="day">${DAY[Number(s.weekday)] || ""}<b>${esc(fmtTime(s))}</b></div>
+          <div class="day">${DAY[Number(s.weekday)] || ""}<b>${esc(timeTxt)}</b></div>
           <div>
             <h3>${esc(s.title)}${isLive(s) ? `<span class="live">${IS_EN ? "Live now" : "Đang nhóm"}</span>` : ""}</h3>
-            <p class="where">${esc(s.where)}</p>
+            <p class="where">${esc(where)}</p>
+            ${ov && ov.note ? `<p class="desc">${esc(ov.note)}</p>` : ""}
             <p class="desc">${esc(s.desc)}</p>
           </div>
-        </li>`).join("");
+        </li>`;
+      }).join("");
     }
     if (primary) {
       const n = nextOccurrence(primary);
       const when = $("#heroWhen");
-      const timeDisp = fmtTime(primary);
+      const ov = n && n.ov && (n.ov.time || n.ov.timeLabel || n.ov.heroWhere) ? n.ov : null;
+      const timeDisp = timeTextOf(primary, ov);
       if (n && when) {
         const sgToday = new Date(new Date().toLocaleString("en-US", { timeZone: TZ })); sgToday.setHours(0, 0, 0, 0);
         const day0 = new Date(n.sg); day0.setHours(0, 0, 0, 0);
@@ -173,7 +189,7 @@
           : diffDays === 1
             ? (IS_EN ? "Tomorrow" : "Ngày mai")
             : (IS_EN ? EN_DATE_FMT.format(n.sg) : `${DAY[Number(primary.weekday)]} ${n.sg.getDate()}/${n.sg.getMonth() + 1}`);
-        const heroPlace = primary.heroWhere || primary.where;
+        const heroPlace = (ov && ov.heroWhere) || primary.heroWhere || primary.where;
         when.textContent = isLive(primary)
           ? (IS_EN ? `Worshiping together right now at ${heroPlace}` : `Đang nhóm lại lúc này tại ${heroPlace}`)
           : `${dayWord}, ${timeDisp} · ${heroPlace}`;
@@ -181,7 +197,9 @@
       const cal = $("#locCalLink");
       if (cal && n) {
         const ics = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-        const end = new Date(n.at.getTime() + (primary.durationMin || 120) * 6e4);
+        // Lịch .ics là lịch tuần đều 5:15 PM — không lấy buổi ngoại lệ (dời giờ 1 tuần).
+        const nb = nextOccurrence({ ...primary, overrides: [] }) || n;
+        const end = new Date(nb.at.getTime() + (primary.durationMin || 120) * 6e4);
         const byday = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"][Number(primary.weekday)];
         const fullLoc = [D.location?.address, D.location?.floor].filter(Boolean).join(" — ");
         const churchName = (IS_EN && D.church?.nameEn) || D.church?.name || "";

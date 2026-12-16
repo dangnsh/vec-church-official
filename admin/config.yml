@@ -144,6 +144,19 @@ collections:
               - { label: "Nơi", name: "where", widget: "string" }
               - { label: "Mô tả", name: "desc", widget: "text", required: false }
               - { label: "Buổi chính (dùng cho dòng 'Chúa Nhật này…' và nút Thêm vào lịch)", name: "primary", widget: "boolean", default: false }
+              - label: "Ngoại lệ một buổi (dời giờ / đổi nơi)"
+                name: "overrides"
+                widget: "list"
+                required: false
+                summary: "{{fields.date}} — {{fields.timeLabel}}"
+                fields:
+                  - { label: "Ngày", name: "date", widget: "datetime", date_format: "DD/MM/YYYY", time_format: false, format: "YYYY-MM-DD", picker_utc: false }
+                  - { label: "Giờ bắt đầu (24h)", name: "time", widget: "string" }
+                  - { label: "Nhãn giờ hiển thị", name: "timeLabel", widget: "string", required: false, hint: "Ví dụ: 6:00 PM" }
+                  - { label: "Thời lượng (phút)", name: "durationMin", widget: "number", value_type: "int", required: false, default: 120 }
+                  - { label: "Nơi", name: "where", widget: "string", required: false }
+                  - { label: "Nơi (dòng hero)", name: "heroWhere", widget: "string", required: false }
+                  - { label: "Ghi chú hiển thị", name: "note", widget: "text", required: false }
 
       - name: "lien_he"
         label: "Thông tin Hội Thánh & liên hệ"

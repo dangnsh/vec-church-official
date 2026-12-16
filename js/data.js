@@ -56,6 +56,17 @@ window.VEC_DATA = {
       desc: "Ca ngợi Chúa, cầu nguyện và nghe giảng Lời Chúa bằng tiếng Việt mỗi chiều Chúa Nhật. Hội Thánh luôn có thông dịch tiếng Anh và tiếng Hoa cho người nước ngoài đến tham dự cùng.",
       icon: "church",
       primary: true,
+      overrides: [
+        {
+          date: "2026-12-20",
+          time: "18:00",
+          timeLabel: "6:00 PM",
+          durationMin: 150,
+          where: "Queenstown Baptist Church — Tầng 4 (Level 4)",
+          heroWhere: "Queenstown Baptist Church",
+          note: "Chúa Nhật 20/12 này nhóm lúc 6:00 PM (dời từ 5:15 PM) — cùng Đêm Thánh Nhạc Giáng Sinh tại Tầng 4.",
+        },
+      ],
       tag: "Hằng tuần",
     },
     {
@@ -81,7 +92,7 @@ window.VEC_DATA = {
       time: "6:00 – 8:30 PM",
       where: "Queenstown Baptist Church, 495 Margaret Drive, Tầng 4",
       image: "/uploads/thanh-nhac-giang-sinh-2026.jpg",
-      desc: "Đêm ca ngợi Chúa mừng lễ Giáng Sinh do Hội Thánh Tin Lành Việt Nam tại Singapore tổ chức. Kính mời quý vị và người thân cùng đến thông công, lắng nghe Lời Chúa và dâng lời ca tôn vinh Chúa trong mùa Giáng Sinh.",
+      desc: "Đêm ca ngợi Chúa mừng lễ Giáng Sinh do Hội Thánh Tin Lành Việt Nam tại Singapore tổ chức. Chúa Nhật 20/12 này Hội Thánh nhóm lúc 6:00 PM (thay vì 5:15 PM hằng tuần) tại Tầng 4 — kính mời quý vị và người thân cùng đến thông công, lắng nghe Lời Chúa và dâng lời ca tôn vinh Chúa.",
     },
   ],
   sermons: [],
