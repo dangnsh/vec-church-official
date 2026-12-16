@@ -29,7 +29,9 @@ permalink: /content.json
       "title": {{ e.title | jsonify }},
       "date": {{ e.date | date: "%Y-%m-%d" | jsonify }},
       "time": {{ e.time | jsonify }},
-      "where": {{ e.where | jsonify }}
+      "where": {{ e.where | jsonify }},
+      "image": {{ e.image | jsonify }},
+      "desc": {{ e.desc | default: e.content | strip | jsonify }}
     }{%- unless forloop.last -%},{%- endunless -%}
     {%- endfor -%}
   ],

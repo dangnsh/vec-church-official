@@ -56,7 +56,16 @@ window.VEC_DATA = {
   ],
 
   announcements: [],
-  events: [],
+  events: [
+    {
+      title: "Christmas Sacred Music Night",
+      date: "2026-12-20",
+      time: "6:00 – 8:30 PM",
+      where: "Queenstown Baptist Church, 495 Margaret Drive, Level 4",
+      image: "/uploads/thanh-nhac-giang-sinh-2026.jpg",
+      desc: "An evening of Christmas worship hosted by the Vietnamese Evangelical Church (Singapore). Everyone is warmly welcome to join us for fellowship, God's Word, and songs of praise this Christmas season.",
+    },
+  ],
   sermons: [],
   studies: [],
   ministries: [],

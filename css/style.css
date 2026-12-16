@@ -303,6 +303,18 @@ body.in-scroll-world .menu a.lang-switch:hover { background: rgba(246, 245, 240,
 .place-map iframe { width: 100%; height: 100%; border: 0; filter: grayscale(0.35) contrast(1.05); }
 .place-actions { margin-top: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
 
+/* ---------- Events ---------- */
+.events .event { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 2rem; align-items: center; padding: 1.75rem 0; border-top: 1px solid var(--rule); }
+.events .event:last-child { border-bottom: 1px solid var(--rule); }
+.events .event:not(.has-media) { grid-template-columns: 1fr; }
+.event-media { display: block; border: 1px solid var(--rule-strong); background: var(--paper-2); }
+.event-media img { display: block; width: 100%; height: auto; }
+.event-day { font-family: var(--sans); font-size: 0.9rem; font-weight: 500; color: var(--blue); }
+.event h3 { margin-top: 0.25rem; font-size: 1.45rem; }
+.event-when { margin-top: 0.4rem; font-family: var(--sans); font-size: 0.98rem; font-weight: 600; color: var(--ink); }
+.event-where { margin-top: 0.15rem; font-family: var(--sans); font-size: 0.9rem; color: var(--muted); }
+.event-desc { margin-top: 0.6rem; color: var(--ink-2); max-width: 40rem; }
+
 /* ---------- Bulletin & agenda ---------- */
 .bulletin li { padding: 1.25rem 0; border-bottom: 1px solid var(--rule); }
 .bulletin h4 { font-size: 1.15rem; }
@@ -465,6 +477,7 @@ body.has-player { padding-bottom: 80px; }
   .block { padding: 3.5rem 0; }
   .timetable li { grid-template-columns: 5.5rem 1fr; gap: 1rem; }
   .timetable .day b { font-size: 1.4rem; }
+  .events .event { grid-template-columns: 1fr; gap: 1.25rem; }
   .ministries { grid-template-columns: 1fr; }
   .archive li { grid-template-columns: minmax(0, 1fr) auto; }
   .archive .date { grid-column: 1 / -1; }

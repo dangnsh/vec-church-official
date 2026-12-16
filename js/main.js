@@ -17,6 +17,9 @@
   const DAY_SHORT = IS_EN
     ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     : ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  const DAY_ONE = IS_EN
+    ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    : DAY;
   const EN_DATE_FMT = new Intl.DateTimeFormat("en-SG", { weekday: "long", day: "numeric", month: "short" });
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const parse = (iso) => new Date(iso + "T00:00:00");
@@ -229,10 +232,21 @@
     if (ev) {
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const up = (D.events || []).filter((e) => valid(e.date) && parse(e.date) >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
-      ev.innerHTML = up.length ? up.map((e) => {
+      const sec = ev.closest("section");
+      if (sec) sec.hidden = up.length === 0;
+      ev.innerHTML = up.map((e) => {
         const d = parse(e.date);
-        return `<li><div class="d">${d.getDate()}<small>${DAY_SHORT[d.getDay()]}, tháng ${d.getMonth() + 1}</small></div><div><h4>${esc(e.title)}</h4><p>${esc([e.time, e.where].filter(Boolean).join(", "))}</p></div></li>`;
-      }).join("") : '<li class="empty">Chưa có ngày nào được lên lịch.</li>';
+        const img = e.image
+          ? `<a class="event-media" href="${esc(e.image)}" target="_blank" rel="noopener"><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" /></a>`
+          : "";
+        return `<li class="event${e.image ? " has-media" : ""}">${img}<div class="event-body">` +
+          `<p class="event-day">${esc(DAY_ONE[d.getDay()])} · ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</p>` +
+          `<h3>${esc(e.title)}</h3>` +
+          (e.time ? `<p class="event-when">${esc(e.time)}</p>` : "") +
+          (e.where ? `<p class="event-where">${esc(e.where)}</p>` : "") +
+          (e.desc ? `<p class="event-desc">${esc(e.desc)}</p>` : "") +
+          `</div></li>`;
+      }).join("");
     }
 
     /* Ministries */

@@ -110,6 +110,8 @@ collections:
       - { label: "Ngày", name: "date", widget: "datetime", date_format: "DD/MM/YYYY", time_format: false, format: "YYYY-MM-DD", picker_utc: false }
       - { label: "Giờ", name: "time", widget: "string", required: false, hint: "Ví dụ: 14:00 hoặc Cả ngày" }
       - { label: "Nơi", name: "where", widget: "string", required: false }
+      - { label: "Hình thiệp mời (tuỳ chọn)", name: "image", widget: "image", required: false }
+      - { label: "Mô tả ngắn (tuỳ chọn)", name: "desc", widget: "text", required: false }
 
   # ---------------------------------------------------------- Cài đặt chung
   - name: "cai_dat"
