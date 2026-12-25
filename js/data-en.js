@@ -39,17 +39,6 @@ window.VEC_DATA = {
       desc: "Worship in song, prayer, and preaching of God’s Word in Vietnamese every Sunday afternoon. Live interpretation in English and Mandarin is always available for international guests.",
       icon: "church",
       primary: true,
-      overrides: [
-        {
-          date: "2026-12-20",
-          time: "18:00",
-          timeLabel: "6:00 PM",
-          durationMin: 150,
-          where: "Queenstown Baptist Church — Level 4",
-          heroWhere: "Queenstown Baptist Church",
-          note: "On Sunday 20 December we gather at 6:00 PM (instead of 5:15 PM) — together with the Christmas Sacred Music Night on Level 4.",
-        },
-      ],
       tag: "Weekly",
     },
     {
@@ -67,16 +56,7 @@ window.VEC_DATA = {
   ],
 
   announcements: [],
-  events: [
-    {
-      title: "Christmas Sacred Music Night",
-      date: "2026-12-20",
-      time: "6:00 – 8:30 PM",
-      where: "Queenstown Baptist Church, 495 Margaret Drive, Level 4",
-      image: "/uploads/thanh-nhac-giang-sinh-2026.jpg",
-      desc: "An evening of Christmas worship hosted by the Vietnamese Evangelical Church (Singapore). This Sunday 20 December we gather at 6:00 PM (instead of the usual 5:15 PM) on Level 4 — everyone is warmly welcome to join us for fellowship, God's Word, and songs of praise this Christmas season.",
-    },
-  ],
+  events: [],
   sermons: [],
   studies: [],
   ministries: [],

@@ -9,14 +9,6 @@ items:
     heroWhere: "Queenstown Baptist Church"
     desc: "Ca ngợi Chúa, cầu nguyện và nghe giảng Lời Chúa bằng tiếng Việt mỗi chiều Chúa Nhật. Hội Thánh luôn có thông dịch tiếng Anh và tiếng Hoa cho người nước ngoài đến tham dự cùng."
     primary: true
-    overrides:
-      - date: "2026-12-20"
-        time: "18:00"
-        timeLabel: "6:00 PM"
-        durationMin: 150
-        where: "Queenstown Baptist Church — Tầng 4 (Level 4)"
-        heroWhere: "Queenstown Baptist Church"
-        note: "Chúa Nhật 20/12 này nhóm lúc 6:00 PM (dời từ 5:15 PM) — cùng Đêm Thánh Nhạc Giáng Sinh tại Tầng 4."
   - title: "Học Kinh Thánh"
     weekday: 4
     time: "20:00"
